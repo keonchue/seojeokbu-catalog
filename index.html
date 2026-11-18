@@ -4,93 +4,121 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@600&display=swap">
 <style>
-/* 레이아웃: 흰 바탕 하나로 (채림 요청). 남색 글씨 + 금색 포인트. 위에 검색·분류 띠, 아래로 분류별 카드 격자, 사진 없는 책은 번호 목록 */
+/* 레이아웃: 흰 바탕 하나로 (채림 요청). 진열대에 꽂힌 인쇄 가격표처럼 — 잉크색 글씨, 명조 제목, 번호표.
+   색은 할인(빨강)과 링크·초점(남색) 두 군데에만. 맨 위 '할인 중인 책' 회전문, 그 아래 검색·분류 띠, 분류별 카드 격자 */
 :root {
   --bg: #FFFFFF;
   --surface: #FFFFFF;
   --mat: #FFFFFF;
-  --ink: #1B1F2A;
-  --sub: #5E6270;
-  --mute: #9A9DA6;
-  --line: #E6E6E2;
-  --gilt: #1E7FC0;
-  --gilt-soft: #EAF5FD;
-  --chip: #F2F4F6;
-  --badge-bg: #CDEBFB;
-  --badge-fg: #0B5585;
-  --shadow: none;
-  --f-display: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --ink: #1C2230;
+  --sub: #5B6170;
+  --mute: #8E939C;
+  --line: #E7E5E0;
+  --paper: #F6F5F1;
+  --accent: #23406B;
+  --sale: #C42F2A;
+  --chip: #F3F2EE;
+  --f-display: "Noto Serif KR", "Batang", serif;
   --f-body: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (min-width: 920px) { .wrap { padding-left: 24px; padding-right: 24px; } }
 
-header.top { padding-block: 40px 22px; }
-.eyebrow { font-size: 13px; letter-spacing: .14em; color: var(--gilt); font-weight: 700; }
-h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(28px, 6.5vw, 40px); line-height: 1.2; margin: 8px 0 12px; text-wrap: balance; letter-spacing: -.02em; }
-.lead { color: var(--sub); margin: 0; font-size: 15px; }
-.lead b { color: var(--ink); }
-.gilt-rule { height: 3px; width: 56px; background: var(--gilt); border-radius: 2px; margin-top: 20px; }
+/* 머리 — 한두 줄 */
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-block: 16px 12px; }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.org { font-size: 14px; color: var(--sub); }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(24px, 5.6vw, 30px); line-height: 1.25; margin: 0; }
+.lead { color: var(--sub); margin: 0; font-size: 14px; }
+.lead b { color: var(--ink); font-weight: 600; }
 
-.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
-.bar .wrap { display: flex; flex-direction: column; gap: 10px; padding-block: 10px; }
-.search { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; height: 44px; }
+/* 할인 중인 책 — 회전문 */
+.promo { padding-block: 4px 16px; }
+.promo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.promo-head h2 { font-family: var(--f-display); font-weight: 600; font-size: 18px; margin: 0; color: var(--sale); }
+.promo-nav { display: flex; align-items: center; gap: 4px; }
+.promo-nav button { display: none; width: 32px; height: 32px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--sub); cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease); }
+.promo-nav button:hover { color: var(--ink); border-color: var(--ink); }
+@media (hover: hover) and (min-width: 640px) { .promo-nav button { display: grid; } }
+.promo-nav a { font-size: 14px; color: var(--accent); text-decoration: none; padding: 4px 4px 4px 8px; white-space: nowrap; }
+.promo-nav a:hover { text-decoration: underline; }
+.promo-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.promo-track::-webkit-scrollbar { display: none; }
+.promo-track .card { flex: 0 0 calc((100% - 12px) / 2.3); scroll-snap-align: start; }
+@media (min-width: 640px) { .promo-track .card { flex-basis: calc((100% - 36px) / 4); } }
+@media (min-width: 1180px) { .promo-track .card { flex-basis: calc((100% - 60px) / 6); } }
+
+/* 검색 · 분류 띠 */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-block: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-direction: column; gap: 8px; padding-block: 8px; }
+@media (min-width: 920px) { .bar .wrap { flex-direction: row; align-items: center; gap: 16px; } .bar .search { flex: 0 0 320px; } .bar .chips { flex: 1; } }
+.search { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; height: 40px; }
 .search svg { flex: none; color: var(--mute); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; }
-.search:focus-within { border-color: var(--gilt); }
+.search:focus-within { border-color: var(--accent); }
 .search button { border: 0; background: none; color: var(--mute); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 2px; }
-.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
+.chips { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 0 2px; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; border: 0; background: var(--chip); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 500; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
-.chip:hover { background: var(--gilt-soft); }
-.chip:focus-visible, .card:focus-visible, .search button:focus-visible, .close:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+.chip { flex: none; border: 0; background: none; color: var(--sub); font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: color .15s var(--ease), background-color .15s var(--ease); }
+.chip:hover { color: var(--ink); background: var(--chip); }
+.chip:focus-visible, .card:focus-visible, .search button:focus-visible, .close:focus-visible, .promo-nav button:focus-visible, .promo-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-main { padding-block: 8px 40px; }
-section.sec { scroll-margin-top: 120px; padding-top: 30px; }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1.5px solid var(--ink); padding-bottom: 8px; margin-bottom: 16px; }
-.sec-head h2 { font-family: var(--f-display); font-weight: 800; font-size: 21px; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
-.sec-head .range { color: var(--sub); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+main { padding-block: 0 40px; }
+section.sec { scroll-margin-top: 120px; padding-top: 24px; }
+@media (min-width: 920px) { section.sec { scroll-margin-top: 64px; } }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
+.sec-head h2 { font-family: var(--f-display); font-weight: 600; font-size: 20px; margin: 0; text-wrap: balance; }
+.sec-head .range { color: var(--mute); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 920px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.card { all: unset; display: flex; flex-direction: column; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; }
-.photo { position: relative; aspect-ratio: 1 / 1; max-width: 100%; background: var(--mat); padding: 34px 18px 10px; }
+@media (min-width: 1180px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.card { all: unset; display: flex; flex-direction: column; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; transition: border-color .15s var(--ease); }
+.card:hover { border-color: #C9C6BE; }
+.photo { position: relative; aspect-ratio: 1 / 1; max-width: 100%; background: var(--mat); padding: 32px 12px 8px; }
 .photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.photo .none { position: absolute; inset: 0; display: grid; place-items: center; }
-.photo .none { color: #9A9DA6; font-size: 13px; }
-.no { position: absolute; left: 8px; top: 8px; background: var(--badge-bg); color: var(--badge-fg); font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-.ref { position: absolute; right: 8px; top: 8px; background: rgba(255,255,255,.9); color: #6B5420; border: 1px solid #E2D3AE; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-.sale { position: absolute; left: 8px; bottom: 8px; background: #E5383B; color: #fff; font-weight: 800; font-size: 12.5px; padding: 3px 9px; border-radius: 999px; }
-.was { color: var(--mute); text-decoration: line-through; font-weight: 500; font-size: .78em; margin-right: 4px; }
-.now { color: #D62828; font-weight: 800; }
-.off { display: inline-block; background: #E5383B; color: #fff; font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 999px; vertical-align: middle; margin-right: 4px; }
-.info { padding: 10px 12px 13px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-.name { font-weight: 700; font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
-.meta { color: var(--sub); font-size: 12.5px; }
-.price { margin-top: auto; padding-top: 6px; font-weight: 800; font-size: 16.5px; font-variant-numeric: tabular-nums; }
+.photo .none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); font-size: 13px; }
+/* 번호표 — 진열대 가격표처럼. 주문은 이 번호로 받는다 */
+.no { position: absolute; left: 8px; top: 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--ink); font-family: var(--f-display); font-weight: 600; font-size: 13px; line-height: 1; padding: 4px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.ref { position: absolute; right: 8px; top: 8px; background: var(--paper); color: var(--sub); font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+.sale { position: absolute; left: 8px; bottom: 8px; background: var(--sale); color: #fff; font-weight: 600; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+.was { color: var(--mute); text-decoration: line-through; font-weight: 400; font-size: .8em; margin-right: 4px; }
+.now { color: var(--sale); font-weight: 600; }
+.off { display: inline-block; background: var(--sale); color: #fff; font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: 4px; vertical-align: middle; margin-right: 4px; }
+.info { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.name { font-weight: 500; font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.meta { color: var(--sub); font-size: 13px; }
+.price { margin-top: auto; padding-top: 4px; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
+/* 정가와 할인가 사이에서만 줄이 바뀌게 ('18,500 / 원' 처럼 숫자가 갈라지지 않게) */
+.price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+.price .was, .price .now, .price .dcp { white-space: nowrap; }
+.price .was { margin-right: 0; }
 
-.list { margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; }
-.list h3 { font-size: 13px; color: var(--gilt); letter-spacing: .06em; margin: 10px 0 2px; font-weight: 700; }
+.list { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; }
+.list h3 { font-size: 13px; color: var(--sub); margin: 12px 0 4px; font-weight: 500; }
 .row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .row:last-child { border-bottom: 0; }
-.row .n { color: var(--mute); font-weight: 700; font-variant-numeric: tabular-nums; }
+.row .n { color: var(--sub); font-family: var(--f-display); font-weight: 600; font-variant-numeric: tabular-nums; }
 .row .t { overflow-wrap: anywhere; }
-.row .p { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.note { margin-top: 12px; background: var(--gilt-soft); color: var(--ink); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
-.note b { color: var(--gilt); }
-.sec-note { margin: -4px 0 16px; }
+.row .p { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { margin-top: 12px; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+.note b { color: var(--ink); }
+.sec-note { margin: -4px 0 12px; }
 .power-note { margin: 8px 0; }
-.dcp { color: #D62828; font-weight: 800; }
-#dc .sec-head h2, .chip.dc { color: #D62828; }
+.dcp { color: var(--sale); font-weight: 600; }
+#dc .sec-head h2 { color: var(--sale); }
+.chip.dc { color: var(--sale); }
 .empty { color: var(--sub); padding: 40px 0; text-align: center; }
 
-footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; padding-block: 20px 36px; }
+footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; padding-block: 16px 32px; }
 
 /* 크게 보기 */
 .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(10,12,16,.55); display: grid; place-items: end center; padding: env(safe-area-inset-top, 0px) 0 0; }
@@ -101,18 +129,18 @@ footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; 
 .sheet .big img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .sheet .big .none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); }
 .sheet .body { padding: 18px max(20px, env(safe-area-inset-left, 0px)) 22px; display: flex; flex-direction: column; gap: 6px; }
-.sheet h3 { font-family: var(--f-display); font-weight: 800; font-size: 20px; margin: 0; line-height: 1.35; text-wrap: balance; }
-.sheet .p { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.sheet h3 { font-family: var(--f-display); font-weight: 600; font-size: 20px; margin: 0; line-height: 1.35; text-wrap: balance; }
+.sheet .p { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 4px; }
 .specs { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
 .specs dt { color: var(--sub); }
 .specs dd { margin: 0; font-weight: 500; }
 .order { margin-top: 12px; color: var(--sub); font-size: 13.5px; }
-.more { font-size: 12.5px; font-weight: 700; color: var(--badge-fg); }
+.more { font-size: 13px; color: var(--accent); }
 .sheet.wide { max-width: 560px; }
 .dcover { background: var(--mat); aspect-ratio: 1 / 1; max-width: 100%; padding: 28px; border-bottom: 1px solid var(--line); }
 .dcover img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .dbody { padding: 18px max(18px, env(safe-area-inset-left, 0px)) 6px; display: flex; flex-direction: column; gap: 14px; }
-.tag { align-self: flex-start; background: var(--badge-bg); color: var(--badge-fg); font-weight: 800; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.tag { align-self: flex-start; background: var(--paper); color: var(--ink); font-weight: 500; font-size: 13px; padding: 2px 8px; border-radius: 4px; }
 .dbody .specs { margin: 0; padding-top: 0; border-top: 0; }
 .cmp { border-top: 1px solid var(--line); padding-top: 14px; }
 .cap { color: var(--sub); font-size: 13.5px; margin-bottom: 10px; }
@@ -127,7 +155,7 @@ footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; 
 .intro p { margin: 0; white-space: pre-line; font-size: 14.5px; line-height: 1.75; }
 .feat { margin: 0; padding: 14px 0 0 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
 .dprice { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--ink); padding-top: 12px; }
-.dprice span { color: var(--sub); } .dprice b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dprice span { color: var(--sub); } .dprice b { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .dphotos { display: flex; flex-direction: column; gap: 14px; padding: 18px max(18px, env(safe-area-inset-left, 0px)) 4px; }
 .dphotos figure { margin: 0; }
 .dphotos img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
@@ -135,9 +163,9 @@ footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; 
 .dhead { position: sticky; top: 0; z-index: 1; background: var(--surface); display: flex; align-items: center; gap: 12px; padding: 12px 62px 12px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); min-height: 64px; }
 .dhead .t { min-width: 0; }
 .dhead h3 { font-size: 17px; }
-.dhead .pp { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--sub); font-size: 14px; }
+.dhead .pp { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sub); font-size: 14px; }
 .dhead .close { top: 12px; }
-.dpages { display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--chip); }
+.dpages { display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--paper); }
 .dpages img { width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
 .dfoot { padding: 14px max(16px, env(safe-area-inset-left, 0px)) 20px; color: var(--sub); font-size: 13.5px; }
 .close { position: absolute; right: 10px; top: 10px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(27,31,42,.75); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
@@ -145,16 +173,26 @@ footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; 
 </style>
 
 <header class="top wrap">
-  <div class="eyebrow">안성 서적부</div>
-  <h1>성경 · 도서 안내</h1>
-  <p class="lead">원하시는 책의 <b>번호</b>로 주문해 주세요.</p>
-  <div class="gilt-rule"></div>
+  <div class="brand"><span class="org">안성 서적부</span><h1>성경 · 도서 안내</h1></div>
+  <p class="lead">원하시는 책의 <b>번호</b>로 주문해 주세요</p>
 </header>
+
+<section class="promo wrap" id="promo" aria-labelledby="promo-title" hidden>
+  <div class="promo-head">
+    <h2 id="promo-title">할인 중인 책</h2>
+    <div class="promo-nav">
+      <button type="button" id="promoPrev" aria-label="이전 책"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" id="promoNext" aria-label="다음 책"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      <a href="#dc" id="promoAll">전체 보기</a>
+    </div>
+  </div>
+  <div class="promo-track" id="promoTrack"></div>
+</section>
 
 <div class="bar">
   <div class="wrap">
     <label class="search" for="q">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="책 이름이나 번호로 찾기" autocomplete="off">
       <button id="clear" type="button" hidden>지우기</button>
     </label>
@@ -262,7 +300,9 @@ DATA.sections.filter(s => s.items.some(i => !i.list && !i.dc)).map(s => [s.key, 
   chips.appendChild(b);
 });
 DATA.sections.forEach(s => s.items.forEach(i => all[i.no] = i));
+buildPromo();
 render("");
+promoTick();
 }
 
 const SEC_NOTE = {
@@ -270,20 +310,95 @@ const SEC_NOTE = {
   khg: "개역한글 성경책에는 모두 찬송가가 들어가 있습니다."
 };
 
+const meta = i => [i.color, i.tr].filter(Boolean).join(" · ");
+// 책 카드 — 분류 격자와 맨 위 '할인 중인 책' 회전문이 같이 쓴다 (clone 은 회전문 이어 붙이기용 복사본)
+const card = (i, clone) => `
+        <button class="card" type="button" data-no="${i.no}" aria-label="${i.no}번 ${esc(i.name)} 크게 보기"${clone ? ' tabindex="-1" aria-hidden="true"' : ""}>
+          <div class="photo"><span class="no">${i.no}번</span>${i.ref ? '<span class="ref">참고 사진</span>' : ""}${badge(i) ? `<span class="sale">${pctOf(i)}% 할인</span>` : ""}
+            ${i.img ? `<img src="${i.img}" alt="${esc(i.name)} 표지" loading="lazy">` : '<span class="none">사진 준비 중</span>'}</div>
+          <div class="info"><div class="name">${esc(i.name)}</div>
+            ${meta(i) ? `<div class="meta">${esc(meta(i))}</div>` : ""}
+            <div class="price">${pr(i)}</div>${i.detail ? '<div class="more">자세히 보기</div>' : ""}</div>
+        </button>`;
+
+/* ---------- 할인 중인 책 — 회전문 ----------
+   할인도서 칸 책과 할인율이 있는 책 중 사진 있는 것. 4초마다 한 칸씩 넘어가고, 끝까지 가면 처음으로 이어진다
+   (같은 줄을 한 번 더 붙여 두고, 복사본에 들어서면 그만큼 소리 없이 되돌린다).
+   손을 대거나 · 초점이 있거나 · 탭이 안 보이거나 · '동작 줄이기' 설정이면 돌지 않는다. */
+const promo = document.getElementById("promo"), track = document.getElementById("promoTrack");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let promoHold = false, promoTimer = 0;
+const noCover = new Set();   // 표지 파일이 없는 책 번호 — 회전문에서 뺀다
+function buildPromo() {
+  const items = DATA.sections.flatMap(s => s.items).filter(i => (i.dc || sale(i)) && i.img && !noCover.has(i.no));
+  promo.hidden = !items.length || !!(q && q.value.trim());
+  if (!items.length) { track.innerHTML = ""; track.dataset.n = 0; return; }
+  track.scrollLeft = 0;
+  if (items.length < 3) {   // 두 권 이하면 돌리지 않는다
+    track.innerHTML = items.map(i => card(i)).join("");
+    track.dataset.n = 0;
+  } else {
+    // 이어 붙이기는 한 벌이 화면 폭보다 길어야 된다 — 책이 적으면 한 벌 안에서 몇 번 되풀이해 7칸 이상으로
+    const k = Math.ceil(7 / items.length);
+    const set = clone => Array.from({ length: k }, (_, r) => items.map(i => card(i, clone || r > 0)).join("")).join("");
+    track.innerHTML = set(false) + set(true);
+    track.dataset.n = items.length * k;
+  }
+  track.querySelectorAll("img").forEach(im => { im.loading = "eager"; });   // 없는 사진을 미리 알아 빼려고
+}
+/* 표지 파일이 없으면(아직 안 올린 사진) 깨진 그림 대신 '사진 준비 중'. 회전문에서는 그 책을 뺀다 */
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.closest(".photo")) return;
+  const c = img.closest(".card");
+  if (c && track.contains(c)) {
+    if (!noCover.has(+c.dataset.no)) { noCover.add(+c.dataset.no); buildPromo(); }
+    return;
+  }
+  img.replaceWith(Object.assign(document.createElement("span"), { className: "none", textContent: "사진 준비 중" }));
+}, true);
+const step = () => { const c = track.querySelector(".card"); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 12) : 0; };
+const loopLen = () => { const n = +track.dataset.n, c = track.children[n]; return c ? c.offsetLeft - track.children[0].offsetLeft : 0; };
+function promoMove(dir) {
+  const w = step(), L = loopLen();
+  if (!w) return;
+  const go = () => track.scrollBy({ left: dir * w, behavior: still.matches ? "auto" : "smooth" });
+  // 처음에서 뒤로 가면 복사본 쪽 같은 자리로 소리 없이 옮긴 다음 한 칸 뒤로
+  if (dir < 0 && L && track.scrollLeft < w / 2) { track.scrollLeft += L; requestAnimationFrame(go); } else go();
+}
+track.addEventListener("scroll", () => {
+  clearTimeout(track._t);
+  // 복사본 첫 칸(L)은 원본 첫 칸과 똑같아 그대로 두고, 그보다 더 가면 같은 자리 원본으로 되돌린다
+  track._t = setTimeout(() => { const L = loopLen(); if (L && track.scrollLeft > L + 1) track.scrollLeft -= L; }, 120);
+}, { passive: true });
+function promoTick() {
+  clearTimeout(promoTimer);
+  promoTimer = setTimeout(() => {
+    if (!promoHold && !still.matches && !document.hidden && !promo.hidden && +track.dataset.n) promoMove(1);
+    promoTick();
+  }, 4000);
+}
+let releaseT = 0;
+const hold = () => { clearTimeout(releaseT); promoHold = true; };
+const release = (ms = 0) => { clearTimeout(releaseT); releaseT = setTimeout(() => { promoHold = false; promoTick(); }, ms); };
+track.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hold(); });
+track.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") release(); });
+track.addEventListener("touchstart", hold, { passive: true });
+track.addEventListener("touchend", () => release(6000), { passive: true });
+promo.addEventListener("focusin", hold);
+promo.addEventListener("focusout", () => release());
+document.getElementById("promoPrev").onclick = () => { promoMove(-1); promoTick(); };
+document.getElementById("promoNext").onclick = () => { promoMove(1); promoTick(); };
+document.getElementById("promoAll").onclick = e => {
+  const el = document.getElementById("dc"); if (!el) return;
+  e.preventDefault(); el.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+};
+
 function render(q) {
   const t = (q || "").trim().toLowerCase();
   const hit = it => !t || String(it.no) === t || (it.name + " " + (it.color || "") + " " + (it.tr || "")).toLowerCase().includes(t);
   let html = "", shown = 0;
   const rest = [], dcGrid = [], dcList = [];
-  const meta = i => [i.color, i.tr].filter(Boolean).join(" · ");
-  const card = i => `
-        <button class="card" type="button" data-no="${i.no}" aria-label="${i.no}번 ${esc(i.name)} 크게 보기">
-          <div class="photo"><span class="no">${i.no}번</span>${i.ref ? '<span class="ref">참고 사진</span>' : ""}${badge(i) ? `<span class="sale">${pctOf(i)}% 할인</span>` : ""}
-            ${i.img ? `<img src="${i.img}" alt="${esc(i.name)} 표지" loading="lazy">` : '<span class="none">사진 준비 중</span>'}</div>
-          <div class="info"><div class="name">${esc(i.name)}</div>
-            ${meta(i) ? `<div class="meta">${esc(meta(i))}</div>` : ""}
-            <div class="price">${pr(i)}</div>${i.detail ? '<div class="more">자세히 보기 ›</div>' : ""}</div>
-        </button>`;
   const row = i => `<div class="row"><span class="n">${i.no}</span><span class="t">${esc(i.name)}${meta(i) ? ` <span class="meta">(${esc(meta(i))})</span>` : ""}</span><span class="p">${badge(i) ? `<span class="off">${pctOf(i)}%</span>` : ""}${pr(i)}</span></div>`;
   DATA.sections.forEach(s => {
     const grid = s.items.filter(i => !i.list && !i.dc && hit(i));
@@ -316,6 +431,8 @@ function render(q) {
   }
   main.innerHTML = shown ? html : `<p class="empty">‘${esc(q)}’에 맞는 책이 없어요. 다른 이름이나 번호로 찾아 보세요.</p>`;
   document.getElementById("clear").hidden = !t;
+  // 찾는 중에는 회전문을 접어 결과가 바로 보이게
+  if (track.children.length) promo.hidden = !!t;
 }
 // books.csv 와 앱 가격표를 같이 읽는다. 가격표는 3초, CSV 는 8초 안에 못 오면 기다리지 않는다
 // (CSV 가 안 오면 index.html 안의 DATA 로 그린다 — 어느 쪽이든 화면이 비어 있지 않게)
@@ -336,9 +453,13 @@ document.getElementById("clear").onclick = () => { q.value = ""; render(""); q.f
 
 const ov = document.getElementById("ov"), sheet = document.getElementById("sheet");
 let lastFocus = null;
-main.addEventListener("click", e => {
+main.addEventListener("click", openCard);
+track.addEventListener("click", openCard);
+function openCard(e) {
   const c = e.target.closest(".card"); if (!c) return;
-  const i = all[+c.dataset.no]; lastFocus = c;
+  const i = all[+c.dataset.no];
+  // 회전문 복사본(숨김)을 눌렀으면 닫은 뒤 초점은 같은 책의 원본 카드로
+  lastFocus = c.getAttribute("aria-hidden") ? (track.querySelector(`.card[data-no="${c.dataset.no}"]:not([aria-hidden])`) || c) : c;
   sheet.classList.toggle("wide", !!i.detail);
   if (i.detail) {
     sheet.innerHTML = `
@@ -363,7 +484,7 @@ main.addEventListener("click", e => {
       <p class="order">주문하실 때 <b>${i.no}번</b>이라고 말씀해 주세요.</p></div>`;
   ov.hidden = false; document.body.style.overflow = "hidden";
   document.getElementById("close").focus();
-});
+}
 function detailHTML(i) {
   const D = i.detail, k = 0.5;                        // mm → px (A4 비교 그림, 폰 폭에 들어가게)
   const a4w = 210 * k, a4h = 297 * k, bw = D.w * k, bh = D.h * k;
