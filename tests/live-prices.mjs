@@ -79,6 +79,16 @@ eq('applyLive: 12번 정가가 앱 값', find(12).map(i => i.price), [150000]);
 eq('applyLive: 12번 할인율이 앱 값', find(12).map(i => i.pct), [30]);
 eq('applyLive: CSV 에 없는 999번은 생기지 않는다', find(999).length, 0);
 
+// 앱에서 「카탈로그에 올리기」를 체크한 책
+const added = { 1001: { price: 12000, salePct: 10, name: '새 책', sec: 'books' } };
+const addedDoc = restDoc(added);
+Object.assign(addedDoc.fields.items.mapValue.fields[1001].mapValue.fields, { name: { stringValue: '새 책' }, sec: { stringValue: 'books' } });
+eq('readLive: 새 책은 이름 · 분류까지', readLive(addedDoc), added);
+applyLive({ ...added, 1002: { price: 1, salePct: 0, name: '모르는 분류', sec: 'zzz' }, 12: { price: 150000, salePct: 30, name: '덮어쓰면 안 됨', sec: 'books' } });
+eq('applyLive: 새 책이 그 분류 끝에 붙는다', DATA.sections.find(s => s.key === 'books').items.slice(-1)[0], { no: 1001, name: '새 책', price: 12000, pct: 10, img: 'img/1001.jpg' });
+eq('applyLive: 모르는 분류는 버림', find(1002).length, 0);
+eq('applyLive: CSV 에 있는 번호는 이름이 안 바뀌고 한 번만 나온다', find(12).map(i => i.name === '덮어쓰면 안 됨'), [false]);
+
 has('pr: 30% 할인 → 할인가', pr({ price: 100000, pct: 30 }), '70,000원');
 has('pr: 30% 할인 → 정가에 줄', pr({ price: 100000, pct: 30 }), '<s class="was">100,000원</s>');
 has('pr: 100% 할인 → 0원', pr({ price: 5000, pct: 100 }), '0원');
