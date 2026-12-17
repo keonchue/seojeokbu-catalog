@@ -271,6 +271,7 @@ function readLive(j) {
     // 할인율은 앱의 promoPct 처럼 0~100 정수로 자른다 (계약 밖 값이 와도 음수 값 · 150% 배지가 안 나오게)
     if (+no > 0 && Number.isFinite(price) && price >= 0)
       out[+no] = { price: Math.round(price), salePct: Number.isFinite(pct) ? Math.min(Math.max(Math.round(pct), 0), 100) : 0 };
+    if (out[+no] && f.soldOut && typeof f.soldOut.booleanValue === "boolean") out[+no].soldOut = f.soldOut.booleanValue;
     const name = f.name && f.name.stringValue, sec = f.sec && f.sec.stringValue;
     if (out[+no] && name && sec) Object.assign(out[+no], { name, sec });
   });
@@ -281,12 +282,12 @@ function applyLive(items) {
   DATA.sections.forEach(s => s.items.forEach(i => {
     have.add(i.no);
     const v = items[i.no];
-    if (v) { i.price = v.price; i.pct = v.salePct; }
+    if (v) { i.price = v.price; i.pct = v.salePct; if (v.soldOut != null) i.soldout = v.soldOut; }   // 품절도 앱 재고가 books.csv 를 이긴다
   }));
   // books.csv 에 없는 번호는 이름 · 분류가 같이 온 책만 새로 붙인다. 사진은 img/번호.jpg 를 올리면 보인다
   Object.entries(items).forEach(([no, v]) => {
     const s = v.name && !have.has(+no) && DATA.sections.find(x => x.key === v.sec);
-    if (s) s.items.push({ no: +no, name: v.name, price: v.price, pct: v.salePct, img: `img/${no}.jpg` });
+    if (s) s.items.push({ no: +no, name: v.name, price: v.price, pct: v.salePct, soldout: !!v.soldOut, img: `img/${no}.jpg` });
   });
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

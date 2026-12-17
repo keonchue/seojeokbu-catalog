@@ -79,13 +79,23 @@ eq('applyLive: 12번 정가가 앱 값', find(12).map(i => i.price), [150000]);
 eq('applyLive: 12번 할인율이 앱 값', find(12).map(i => i.pct), [30]);
 eq('applyLive: CSV 에 없는 999번은 생기지 않는다', find(999).length, 0);
 
+// 품절 — 앱 재고가 books.csv 를 이기고, 값이 없으면(옛 앱) books.csv 그대로
+const soDoc = v => ({ fields: { items: { mapValue: { fields: { 2: { mapValue: { fields: { price: intV(30000), salePct: intV(0), soldOut: { booleanValue: v } } } } } } } } });
+eq('readLive: 품절 여부', [readLive(soDoc(true))[2].soldOut, readLive(soDoc(false))[2].soldOut], [true, false]);
+applyLive({ 2: { price: 30000, salePct: 0 } });
+eq('applyLive: 품절 값이 없으면 그대로', find(2).map(i => i.soldout), [true]);
+applyLive(readLive(soDoc(false)));
+eq('applyLive: 앱에 재고가 있으면 품절이 풀린다', find(2).map(i => i.soldout), [false]);
+applyLive(readLive(soDoc(true)));
+eq('applyLive: 앱 재고가 0이면 품절', find(2).map(i => i.soldout), [true]);
+
 // 앱에서 「카탈로그에 올리기」를 체크한 책
 const added = { 1001: { price: 12000, salePct: 10, name: '새 책', sec: 'books' } };
 const addedDoc = restDoc(added);
 Object.assign(addedDoc.fields.items.mapValue.fields[1001].mapValue.fields, { name: { stringValue: '새 책' }, sec: { stringValue: 'books' } });
 eq('readLive: 새 책은 이름 · 분류까지', readLive(addedDoc), added);
 applyLive({ ...added, 1002: { price: 1, salePct: 0, name: '모르는 분류', sec: 'zzz' }, 12: { price: 150000, salePct: 30, name: '덮어쓰면 안 됨', sec: 'books' } });
-eq('applyLive: 새 책이 그 분류 끝에 붙는다', DATA.sections.find(s => s.key === 'books').items.slice(-1)[0], { no: 1001, name: '새 책', price: 12000, pct: 10, img: 'img/1001.jpg' });
+eq('applyLive: 새 책이 그 분류 끝에 붙는다', DATA.sections.find(s => s.key === 'books').items.slice(-1)[0], { no: 1001, name: '새 책', price: 12000, pct: 10, soldout: false, img: 'img/1001.jpg' });
 eq('applyLive: 모르는 분류는 버림', find(1002).length, 0);
 eq('applyLive: CSV 에 있는 번호는 이름이 안 바뀌고 한 번만 나온다', find(12).map(i => i.name === '덮어쓰면 안 됨'), [false]);
 
